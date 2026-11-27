@@ -1,4 +1,3 @@
-
 import Fastify, { type FastifyError } from "fastify";
 import helmet from "@fastify/helmet";
 import cors from "@fastify/cors";
@@ -8,15 +7,53 @@ import { STATUS_CODES } from "node:http";
 import { Type as T } from "@sinclair/typebox";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 
-import { masters } from "./data/masters.js";
 import prismaPlugin from "./plugins/prisma.js";
 
-import {
-  ValidationProblem,
-  ProblemDetails,
-  User,
-  Health,
-} from "./types.js";
+import { ValidationProblem, ProblemDetails, User, Health } from "./types.js";
+
+const MasterStyleTagSchema = T.String();
+
+const MasterServiceSchema = T.Object({
+  id: T.String(),
+  name: T.String(),
+  price: T.Integer(),
+  durationMin: T.Integer(),
+});
+
+const MasterPortfolioSchema = T.Object({
+  id: T.String(),
+  image: T.String(),
+  caption: T.String(),
+});
+
+const MasterReviewSchema = T.Object({
+  id: T.String(),
+  author: T.String(),
+  rating: T.Integer(),
+  text: T.String(),
+});
+
+const MasterSchema = T.Object({
+  id: T.String(),
+  name: T.String(),
+  district: T.String(),
+  avatar: T.String(),
+  status: T.String(),
+  rating: T.Number(),
+  reviewCount: T.Integer(),
+  bio: T.String(),
+  styleTags: T.Array(MasterStyleTagSchema),
+  services: T.Array(MasterServiceSchema),
+  portfolio: T.Array(MasterPortfolioSchema),
+  reviews: T.Array(MasterReviewSchema),
+  availableSlots: T.Array(T.String()),
+});
+
+const MastersResponseSchema = T.Object({
+  items: T.Array(MasterSchema),
+  page: T.Integer(),
+  total: T.Integer(),
+});
 
 export async function buildApp() {
   const app = Fastify({
@@ -129,23 +166,23 @@ export async function buildApp() {
         ...(isValidation ? { errorsText: error.message } : {}),
       };
 
-      reply
-        .code(status)
-        .type("application/problem+json")
-        .send(problem);
+      reply.code(status).type("application/problem+json").send(problem);
     },
   );
 
   // Обработка несуществующих маршрутов
 
   app.setNotFoundHandler((request, reply) => {
-    reply.code(404).type("application/problem+json").send({
-      type: "about:blank",
-      title: "Not Found",
-      status: 404,
-      detail: `Route ${request.method} ${request.url} not found`,
-      instance: request.url,
-    } satisfies ProblemDetails);
+    reply
+      .code(404)
+      .type("application/problem+json")
+      .send({
+        type: "about:blank",
+        title: "Not Found",
+        status: 404,
+        detail: `Route ${request.method} ${request.url} not found`,
+        instance: request.url,
+      } satisfies ProblemDetails);
   });
 
   // Проверка работоспособности сервера и PostgreSQL
@@ -157,8 +194,7 @@ export async function buildApp() {
         operationId: "health",
         tags: ["System"],
         summary: "Health/Readiness",
-        description:
-          "Проверяет, что процесс жив и база данных отвечает.",
+        description: "Проверяет, что процесс жив и база данных отвечает.",
         response: {
           200: {
             description: "Ready",
@@ -247,8 +283,7 @@ export async function buildApp() {
       }),
   );
 
-  // Каталог мастеров с пагинацией.
-  // Пока мастера остаются в существующем хранилище.
+  // Каталог мастеров из PostgreSQL с пагинацией.
 
   app.get(
     "/api/masters",
@@ -266,11 +301,7 @@ export async function buildApp() {
             description: "Страница каталога мастеров",
             content: {
               "application/json": {
-                schema: T.Object({
-                  items: T.Array(T.Any()),
-                  page: T.Integer(),
-                  total: T.Integer(),
-                }),
+                schema: MastersResponseSchema,
               },
             },
           },
@@ -301,12 +332,112 @@ export async function buildApp() {
         Math.max(1, Number(request.query.pageSize) || 12),
       );
 
-      const start = (page - 1) * pageSize;
+      const skip = (page - 1) * pageSize;
+
+      const [masters, total] = await Promise.all([
+        app.prisma.master.findMany({
+          skip,
+          take: pageSize,
+          orderBy: {
+            id: "asc",
+          },
+          include: {
+            styleTags: true,
+            services: true,
+            portfolio: true,
+            reviews: true,
+            availableSlots: {
+              orderBy: {
+                dateTime: "asc",
+              },
+            },
+          },
+        }),
+
+        app.prisma.master.count(),
+      ]);
+
+      const items = masters.map((master) => ({
+        id: master.id,
+        name: master.name,
+        district: master.district,
+        avatar: master.avatar,
+        status: master.status,
+        rating: master.rating,
+        reviewCount: master.reviewCount,
+        bio: master.bio,
+
+        styleTags: master.styleTags.map((tag) => tag.name),
+
+        services: master.services.map((service) => ({
+          id: service.id,
+          name: service.name,
+          price: service.price,
+          durationMin: service.durationMin,
+        })),
+
+        portfolio: master.portfolio.map((item) => ({
+          id: item.id,
+          image: item.image,
+          caption: item.caption,
+        })),
+
+        reviews: master.reviews.map((review) => ({
+          id: review.id,
+          author: review.author,
+          rating: review.rating,
+          text: review.text,
+        })),
+
+        availableSlots: master.availableSlots.map((slot) => {
+          const date = new Date(slot.dateTime);
+
+          const months = [
+            "янв",
+            "фев",
+            "мар",
+            "апр",
+            "май",
+            "июн",
+            "июл",
+            "авг",
+            "сен",
+            "окт",
+            "ноя",
+            "дек",
+          ];
+
+          const day = new Intl.DateTimeFormat("ru-RU", {
+            timeZone: "Europe/Moscow",
+            day: "numeric",
+          }).format(date);
+
+          const month = new Intl.DateTimeFormat("ru-RU", {
+            timeZone: "Europe/Moscow",
+            month: "numeric",
+          }).format(date);
+
+          const monthName = months[Number(month) - 1];
+
+          const hours = new Intl.DateTimeFormat("ru-RU", {
+            timeZone: "Europe/Moscow",
+            hour: "2-digit",
+            hourCycle: "h23",
+          }).format(date);
+
+          const minutes = new Intl.DateTimeFormat("ru-RU", {
+            timeZone: "Europe/Moscow",
+            minute: "2-digit",
+          }).format(date);
+
+          return `${day} ${monthName}, ${hours}:${minutes}`;
+        }),
+      }));
 
       return {
-        items: masters.slice(start, start + pageSize),
+        items,
         page,
-        total: masters.length,
+        total,
       };
     },
   );

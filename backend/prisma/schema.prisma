@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -14,4 +13,65 @@ model User {
   email     String   @unique
   name      String?
   createdAt DateTime @default(now())
+}
+
+model Master {
+  id          String @id
+  name        String
+  district    String
+  avatar      String
+  status      String @default("active")
+  rating      Float  @default(0)
+  reviewCount Int    @default(0)
+  bio         String
+
+  styleTags      MasterStyleTag[]
+  services       Service[]
+  portfolio      PortfolioItem[]
+  reviews        Review[]
+  availableSlots AvailableSlot[]
+
+  createdAt DateTime @default(now())
+}
+
+model MasterStyleTag {
+  id       String @id @default(cuid())
+  name     String
+  masterId String
+  master   Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+
+  @@unique([masterId, name])
+}
+
+model Service {
+  id          String @id
+  masterId    String
+  name        String
+  price       Int
+  durationMin Int
+  master      Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+}
+
+model PortfolioItem {
+  id       String @id
+  masterId String
+  image    String
+  caption  String
+  master   Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id       String @id
+  masterId String
+  author   String
+  rating   Int
+  text     String
+  master   Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+}
+
+model AvailableSlot {
+  id       String   @id @default(cuid())
+  masterId String
+  dateTime DateTime
+  master   Master   @relation(fields: [masterId], references: [id], onDelete: Cascade)
 }

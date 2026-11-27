@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { inspect } from "node:util";
 
 type BuildApp = typeof import("./app.js").buildApp;
@@ -44,12 +45,16 @@ async function main() {
 
     let closing = false;
 
-    const shutdown = async (reason: string, err?: unknown) => {
+    const shutdown = async (
+      reason: string,
+      err?: unknown,
+      hasError = false,
+    ) => {
       if (closing) return;
       closing = true;
 
       if (app) {
-        if (err) {
+        if (hasError) {
           const { error, meta } = describeError(err);
           app.log.fatal({ err: error, meta }, `fatal: ${reason}`);
         } else {
@@ -62,7 +67,7 @@ async function main() {
           app.log.error(closeError, "Error while closing application");
           process.exitCode = 1;
         } finally {
-          process.exit(err ? 1 : process.exitCode ?? 0);
+          process.exit(hasError ? 1 : process.exitCode ?? 0);
         }
       } else {
         process.exit(1);
@@ -72,10 +77,10 @@ async function main() {
     process.once("SIGINT", () => void shutdown("SIGINT"));
     process.once("SIGTERM", () => void shutdown("SIGTERM"));
     process.once("unhandledRejection", (reason) =>
-      void shutdown("unhandledRejection", reason),
+      void shutdown("unhandledRejection", reason, true),
     );
     process.once("uncaughtException", (error) =>
-      void shutdown("uncaughtException", error),
+      void shutdown("uncaughtException", error, true),
     );
 
     await app.listen({ port, host });
