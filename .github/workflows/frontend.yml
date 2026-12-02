@@ -6,12 +6,20 @@ on:
       - main
     paths:
       - "frontend/**"
+      - "backend/**"
+      - "nginx/**"
+      - "compose.base.yaml"
+      - "compose.dev.yaml"
       - ".github/workflows/frontend.yml"
   pull_request:
     branches:
       - main
     paths:
       - "frontend/**"
+      - "backend/**"
+      - "nginx/**"
+      - "compose.base.yaml"
+      - "compose.dev.yaml"
       - ".github/workflows/frontend.yml"
   workflow_dispatch:
 
@@ -58,7 +66,7 @@ jobs:
         working-directory: frontend
         run: npx playwright install --with-deps chromium
 
-      - name: Run E2E tests
+      - name: Run UI E2E tests
         working-directory: frontend
         run: npm run test:e2e
 
@@ -67,10 +75,78 @@ jobs:
         with:
           path: frontend/dist
 
+  stack-e2e:
+    name: Docker Compose E2E tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Create test environment
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_DB=mymanicurist_test
+          POSTGRES_USER=test
+          POSTGRES_PASSWORD=test
+          EOF
+
+      - name: Start Docker Compose stack
+        run: |
+          docker compose -f compose.base.yaml -f compose.dev.yaml --env-file .env up -d --build
+
+      - name: Wait for NGINX and backend
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1/api/health; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "NGINX or backend did not become ready"
+          exit 1
+
+      - name: Seed test database
+        run: |
+          docker compose -f compose.base.yaml -f compose.dev.yaml --env-file .env exec -T backend npm run db:seed
+
+      - name: Run stack E2E tests
+        working-directory: frontend
+        env:
+          STACK_URL: http://127.0.0.1
+        run: npm run test:e2e:stack
+
+      - name: Show Docker logs on failure
+        if: failure()
+        run: |
+          docker compose -f compose.base.yaml -f compose.dev.yaml --env-file .env logs
+
+      - name: Stop Docker Compose stack
+        if: always()
+        run: |
+          docker compose -f compose.base.yaml -f compose.dev.yaml --env-file .env down
+
   deploy:
     name: Deploy to GitHub Pages
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs:
+      - build
+      - stack-e2e
     runs-on: ubuntu-latest
     permissions:
       pages: write
