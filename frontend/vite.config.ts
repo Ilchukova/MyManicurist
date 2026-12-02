@@ -1,4 +1,5 @@
-import { defineConfig } from "vite";
+
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import process from "node:process";
@@ -24,6 +25,21 @@ export default defineConfig({
         target: process.env.VITE_API_PROXY_TARGET ?? "http://127.0.0.1:3000",
         changeOrigin: true,
       },
+    },
+  },
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["./src/test/setup.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html"],
+      exclude: [
+        "node_modules/",
+        "src/test/",
+        "src/mocks/",
+        "**/*.test.{ts,tsx}",
+      ],
     },
   },
 });

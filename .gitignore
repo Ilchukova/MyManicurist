@@ -40,3 +40,7 @@ Thumbs.db
 # Кеш Vite
 .vite/
 **/.vite/
+
+# Результаты тестирования
+frontend/coverage/
+frontend/test-results/
