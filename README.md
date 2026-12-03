@@ -4,6 +4,12 @@
 
 Проект состоит из frontend и backend. Для хранения данных используется PostgreSQL, взаимодействие с базой данных реализовано через Prisma ORM.
 
+**Ссылки на проект:**
+- GitHub: https://github.com/Ilchukova/MyManicurist
+- Приложение: https://ilchukova.github.io/MyManicurist/
+- Backend API: https://mymanicurist.onrender.com
+- Проверка состояния backend: https://mymanicurist.onrender.com/api/health
+
 ## Содержание
 
 - [Возможности](#возможности)
@@ -17,6 +23,8 @@
 - [API](#api)
 - [Проверка и сборка](#проверка-и-сборка)
 - [Особенности реализации](#особенности-реализации)
+- [CI/CD и развёртывание](#cicd-и-развёртывание)
+- [Описание реализации](#описание-реализации)
 
 ## Возможности
 
@@ -35,36 +43,37 @@
 
 ### Frontend
 
-- React 18
-- TypeScript
-- Vite
-- React Router
-- Material UI
-- Axios
-- MSW (Mock Service Worker)
-- CSS Modules
+- **React 18** — библиотека для создания пользовательского интерфейса.
+- **TypeScript** — типизация JavaScript и повышение надёжности кода.
+- **Vite** — инструмент разработки и сборки приложения.
+- **React Router** — маршрутизация между страницами.
+- **Material UI** — готовые компоненты интерфейса.
+- **Axios** — выполнение HTTP-запросов к backend.
+- **MSW (Mock Service Worker)** — перехват запросов и предоставление тестовых данных.
+- **CSS Modules** — изолированная стилизация компонентов.
 
 ### Backend
 
-- Node.js 24
-- TypeScript
-- Fastify 5
-- Prisma ORM 6
-- PostgreSQL
-- TypeBox
-- Swagger / OpenAPI
-- Helmet
-- CORS
-- Rate Limit
+- **Node.js 24** — среда выполнения JavaScript.
+- **TypeScript** — типизация серверного кода.
+- **Fastify 5** — веб-фреймворк для создания REST API.
+- **Prisma ORM 6** — взаимодействие с базой данных.
+- **PostgreSQL** — реляционная база данных.
+- **TypeBox** — описание схем и валидация данных запросов.
+- **Swagger / OpenAPI** — описание и документирование API.
+- **Helmet** — настройка HTTP-заголовков безопасности.
+- **CORS** — управление доступом к API с других источников.
+- **Rate Limit** — ограничение частоты запросов.
 
 ### Инфраструктура
 
-- Docker
-- Docker Compose
-- Nginx
-- Scalar API Reference
-- GitHub Actions
-- GitHub Pages
+- **Docker** — контейнеризация приложения.
+- **Docker Compose** — запуск нескольких сервисов.
+- **Nginx** — веб-сервер и проксирование запросов.
+- **Scalar API Reference** — интерфейс документации API.
+- **GitHub Actions** — автоматическая проверка и сборка проекта.
+- **GitHub Pages** — размещение frontend.
+- **Render** — размещение backend и PostgreSQL.
 
 ## Структура проекта
 
@@ -115,7 +124,6 @@ my-manicurist/
 ├── nginx/
 │   └── nginx.conf
 │
-├── .env
 ├── .gitignore
 ├── compose.base.yaml
 ├── compose.dev.yaml
@@ -185,15 +193,15 @@ VITE_API_URL=/api
 VITE_API_URL=https://mymanicurist.onrender.com/api
 ```
 
-Не публикуйте пароли и другие секретные значения в GitHub.
+Не публикуйте пароли и другие секретные значения в GitHub. Файлы окружения с конфиденциальными данными исключены из Git с помощью `.gitignore`.
 
 ## Локальный запуск
 
 ### 1. Клонирование проекта
 
 ```bash
-git clone <URL-РЕПОЗИТОРИЯ>
-cd my-manicurist
+git clone https://github.com/Ilchukova/MyManicurist.git
+cd MyManicurist
 ```
 
 ### 2. Установка зависимостей frontend
@@ -205,10 +213,9 @@ npm ci
 
 ### 3. Установка зависимостей backend
 
-Вернитесь в корневую папку проекта и перейдите в `backend`:
+Из корневой папки проекта:
 
 ```bash
-cd ..
 cd backend
 npm ci
 ```
@@ -254,9 +261,7 @@ Frontend запускается на порту `5173`.
 
 Открыть приложение:
 
-```text
 http://localhost:5173
-```
 
 При использовании `VITE_USE_MOCKS=false` запросы `/api` перенаправляются Vite на локальный backend `http://127.0.0.1:3000`.
 
@@ -284,9 +289,7 @@ docker compose -f compose.base.yaml -f compose.dev.yaml up --build
 
 Приложение доступно по адресу:
 
-```text
 http://localhost
-```
 
 ### Production-режим
 
@@ -304,9 +307,7 @@ docker compose -f compose.base.yaml -f compose.prod.yaml up --build -d
 
 Приложение доступно по адресу:
 
-```text
 http://localhost
-```
 
 ### Остановка контейнеров
 
@@ -387,7 +388,7 @@ Backend предоставляет REST API.
 http://localhost/docs/
 ```
 
-При Docker-запуске адрес `/docs/` обрабатывается Nginx.
+При Docker-запуске через Nginx.
 
 ## Проверка и сборка
 
@@ -397,25 +398,49 @@ http://localhost/docs/
 
 ```bash
 npm run lint
+npm test
+npm run test:coverage
 npm run build
 npm run preview
 ```
 
-- `lint` — проверка исходного кода;
+Дополнительно для запуска E2E-тестов:
+
+```bash
+npm run test:e2e
+```
+
+Для запуска E2E-тестов всего Docker-стека:
+
+```bash
+npm run test:e2e:stack
+```
+
+Назначение команд:
+
+- `lint` — проверка исходного кода с помощью Oxlint;
+- `test` — запуск unit-тестов и тестов компонентов с помощью Vitest;
+- `test:coverage` — запуск тестов с формированием отчёта о покрытии;
 - `build` — проверка TypeScript и production-сборка;
-- `preview` — локальный просмотр собранного приложения.
+- `preview` — локальный просмотр собранного приложения;
+- `test:e2e` — запуск пользовательских E2E-тестов с помощью Playwright;
+- `test:e2e:stack` — проверка взаимодействия frontend и backend в Docker-окружении.
 
 ### Backend
 
 Из папки `backend`:
 
 ```bash
+npm test
 npm run lint
 npm run build
 npm start
 ```
 
-- `lint` — проверка исходного кода;
+Назначение команд:
+
+- `test` — запуск backend-тестов с помощью Vitest;
+- `lint` — проверка исходного кода с помощью Oxlint;
 - `build` — компиляция TypeScript;
 - `start` — запуск собранного backend.
 
@@ -445,6 +470,22 @@ VITE_USE_MOCKS=true
 
 Поэтому проект представляет собой учебный прототип, в котором часть функций реализована демонстрационно.
 
+### Управление состоянием
+
+Для управления состоянием интерфейса используются встроенные механизмы React, в том числе хуки.
+
+Данные, необходимые для работы отдельных пользовательских сценариев, хранятся в состоянии компонентов и `localStorage`.
+
+Отдельная сторонняя библиотека глобального управления состоянием не используется.
+
+### Обработка ошибок
+
+При взаимодействии с backend frontend выполняет HTTP-запросы через Axios.
+
+Ошибки запросов обрабатываются на стороне приложения, чтобы приложение могло корректно реагировать на проблемы при получении данных от сервера.
+
+На backend предусмотрена валидация входящих данных с помощью TypeBox и обработка ошибок при выполнении запросов.
+
 ### Маршрутизация
 
 Для навигации используется `HashRouter` из React Router.
@@ -462,14 +503,103 @@ VITE_USE_MOCKS=true
 | `/account` | Кабинет клиента |
 | `/master-cabinet` | Кабинет мастера |
 
-### CI/CD
+## CI/CD и развёртывание
 
-В проекте настроены GitHub Actions:
+Для автоматизации проверки и развёртывания проекта используются **GitHub Actions**, **GitHub Pages** и **Render**.
 
-- `backend-ci.yml` — установка зависимостей, генерация Prisma Client, проверка и сборка backend.
-- `frontend.yml` — установка зависимостей, проверка и сборка frontend, публикация frontend на GitHub Pages.
+В проекте настроены два workflow.
 
-Workflow backend выполняет CI-проверки, но не развёртывает сервер автоматически.
+### Frontend CI/CD (`frontend.yml`)
+
+Workflow запускается при отправке изменений (`push`) и создании Pull Request (`pull_request`) в ветку `main`, если изменения затрагивают frontend, backend, nginx, Docker Compose или сам workflow. Также предусмотрен ручной запуск.
+
+Выполняются следующие действия:
+
+1. Установка зависимостей через `npm ci`.
+2. Проверка кода с помощью Oxlint.
+3. Запуск unit-тестов и тестов компонентов с помощью Vitest.
+4. Сборка frontend с помощью Vite.
+5. Установка браузера Chromium и запуск UI E2E-тестов с помощью Playwright.
+6. Запуск Docker Compose и подготовка тестовой базы PostgreSQL.
+7. Выполнение E2E-тестов всего стека приложения.
+
+Если проверки frontend и E2E-тесты успешно пройдены, а изменения отправлены непосредственно в ветку `main`, frontend автоматически публикуется на GitHub Pages.
+
+### Backend CI (`backend-ci.yml`)
+
+Workflow запускается при изменениях в `backend/**` или самом workflow. Поддерживает `push`, `pull_request` в ветку `main` и ручной запуск.
+
+Выполняются:
+
+1. Установка зависимостей.
+2. Генерация Prisma Client.
+3. Запуск backend-тестов с помощью Vitest.
+4. Проверка кода с помощью Oxlint.
+5. Сборка backend с помощью TypeScript.
+
+### Развёртывание backend
+
+Backend размещён на платформе Render.
+
+Сервис настроен на автоматическое развёртывание при обновлении ветки `main`. После успешного развёртывания новая версия API становится доступна по адресу:
+
+https://mymanicurist.onrender.com
+
+Для хранения данных используется PostgreSQL. Схема базы данных обновляется с помощью Prisma Migrate и команды `prisma migrate deploy`.
+
+Таким образом, GitHub Actions отвечает за автоматические проверки проекта и публикацию frontend, а Render — за развёртывание backend.
+
+### Проверка результата
+
+После развёртывания доступны следующие адреса:
+
+- Frontend: https://ilchukova.github.io/MyManicurist/
+- Проверка backend: https://mymanicurist.onrender.com/api/health
+- Получение пользователей: https://mymanicurist.onrender.com/api/users
+- Получение мастеров: https://mymanicurist.onrender.com/api/masters
+
+## Описание реализации
+
+### Frontend
+
+Frontend реализован на React и TypeScript с использованием Vite.
+
+Структура приложения разделена на отдельные папки:
+
+- `components` — переиспользуемые компоненты интерфейса;
+- `pages` — страницы приложения;
+- `routes` — маршрутизация;
+- `api` — взаимодействие с сервером;
+- `hooks` — пользовательские React-хуки;
+- `store` — работа с состоянием;
+- `data` — демонстрационные данные;
+- `mocks` — настройка MSW;
+- `types` — типы TypeScript;
+- `utils` — вспомогательные функции.
+
+Для построения интерфейса используется React, а для навигации — React Router. Запросы к серверу выполняются с помощью Axios.
+
+Состояние приложения организовано средствами React. Для отдельных пользовательских данных используется `localStorage`.
+
+### Backend
+
+Backend реализован на Node.js, TypeScript и Fastify.
+
+Fastify используется для создания REST API и обработки HTTP-запросов. Для взаимодействия с PostgreSQL применяется Prisma ORM.
+
+Prisma отвечает за работу с моделями базы данных, миграциями и генерацией клиента для запросов к БД.
+
+Для проверки входящих данных используются схемы TypeBox. Документация API формируется с использованием Swagger / OpenAPI.
+
+Дополнительно используются Helmet, CORS и Rate Limit для настройки безопасности и обработки запросов.
+
+### Интересные моменты проекта
+
+В ходе разработки удалось объединить frontend и backend в полноценное клиент-серверное приложение, подключить PostgreSQL, настроить Prisma ORM, реализовать миграции и заполнение базы демонстрационными данными.
+
+Отдельное внимание было уделено автоматизации: настроены GitHub Actions, тестирование frontend и backend, E2E-проверки с Playwright, а также автоматическая публикация frontend и развёртывание backend.
+
+В дальнейшем проект можно развивать: подключить полноценную авторизацию, реализовать сохранение записей клиентов в PostgreSQL, расширить возможности личных кабинетов и добавить новые функции для взаимодействия клиентов и мастеров.
 
 ---
 
