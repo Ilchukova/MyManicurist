@@ -6,21 +6,29 @@ export const allStyleTags = ["минимализм", "френч", "тонкие
 // Фотографии работ подобраны отдельно от портретов мастеров.
 // Пользовательские Pinterest-ссылки сохранены как реальные изображения портфолио.
 const portfolioImages = {
-  pin1: "https://i.pinimg.com/1200x/08/1c/07/081c07696937809fdd15785c79c17d5b.jpg",
-  pin2: "https://i.pinimg.com/736x/11/6e/12/116e120f7819cd79d5b3f180c7482390.jpg",
-  pin3: "https://i.pinimg.com/736x/b1/7d/da/b17dda45eb283e24fda6bfdd373abe9b.jpg",
-  pin4: "https://i.pinimg.com/736x/45/f0/25/45f0255a1c36ac9be214983c65a95729.jpg",
-  pin5: "https://i.pinimg.com/1200x/53/04/8f/53048fc78005e60eb2d1560c7a857065.jpg",
+  // Алина Петрова
+  pin1: "https://i.pinimg.com/736x/94/73/de/9473de4367a6cd6d994a6326a5d23b2a.jpg",
+  pin2: "https://i.pinimg.com/736x/de/d8/83/ded883fcd83aba3f7819d0d5888d53cd.jpg",
+  pin3: "https://i.pinimg.com/736x/a2/66/ba/a266ba43d9a016a5ebd68902819290e2.jpg",
+
+  // Мария Соколова
+  pin4: "https://i.pinimg.com/1200x/a2/a7/04/a2a704e26e8e9f9683fabfc46614e005.jpg",
+  pin5: "https://i.pinimg.com/736x/07/3b/60/073b6034001114774e3e58f6e27d4051.jpg",
 };
 
 const extraPortfolioImages = [
-  "https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=900&q=86",
-  "https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=900&q=86",
-  "https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=900&q=86",
-  "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=86",
-  "https://images.unsplash.com/photo-1607779097040-26e80aa78e9d?auto=format&fit=crop&w=900&q=86",
-  "https://images.unsplash.com/photo-1599948128020-9a44505b0d9a?auto=format&fit=crop&w=900&q=86",
-  "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=900&q=86",
+  // Мария Соколова
+  "https://i.pinimg.com/1200x/1a/44/8b/1a448b8aed12e475a27e0339db8003cb.jpg",
+
+  // Виктория Ким
+  "https://i.pinimg.com/736x/79/15/8d/79158d1deff15026e2a09158b3e247cf.jpg",
+  "https://i.pinimg.com/736x/1e/3f/15/1e3f15e8977006e09dafd4bfd9171aec.jpg",
+  "https://i.pinimg.com/736x/9c/51/9c/9c519ce65a34d81b90972ba1486f97dd.jpg",
+
+  // Полина Егорова
+  "https://i.pinimg.com/736x/c5/7c/3c/c57c3c8f7b0380e046e1d230ebdcb3ed.jpg",
+  "https://i.pinimg.com/736x/ef/ec/87/efec87123bbbf92c4a97bf6c5ffcedec.jpg",
+  "https://i.pinimg.com/736x/f0/45/7c/f0457c5bc07d749ffefa1505e3f542f7.jpg",
 ];
 
 export const masters: Master[] = [
